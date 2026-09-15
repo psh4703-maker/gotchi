@@ -39,7 +39,7 @@ function EditProfileModal({ user, profile, onSubmit, onClose, onDeleteAccount })
 
   return (
     <div className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-950/40 px-4 py-8 backdrop-blur-md">
-      <form onSubmit={submit} className="glass-strong modal-pop max-h-[88vh] w-full max-w-md overflow-y-auto rounded-[28px] p-6">
+      <form onSubmit={submit} className="glass-strong modal-pop max-h-[88dvh] w-full max-w-md overflow-y-auto rounded-[28px] p-6">
         <p className="text-sm font-black text-[#1B1F4D]">gotchi profile</p>
         <h2 className="mt-2 text-2xl font-black text-slate-950">프로필 수정</h2>
 

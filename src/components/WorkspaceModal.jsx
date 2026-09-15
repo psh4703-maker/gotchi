@@ -66,7 +66,7 @@ function WorkspaceModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/40 px-4 py-8 backdrop-blur-md">
-      <div className="glass-strong flex h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-[28px] sm:h-[85vh] sm:rounded-[32px]">
+      <div className="glass-strong flex max-h-[90dvh] w-full max-w-2xl flex-col overflow-hidden rounded-[28px] sm:max-h-[85dvh] sm:rounded-[32px]">
         <div className="flex items-start justify-between gap-4 border-b border-white/60 px-6 py-5 sm:px-8">
           <div>
             <p className="text-xs font-black text-slate-400">#미션</p>

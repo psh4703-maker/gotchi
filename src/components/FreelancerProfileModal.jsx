@@ -20,7 +20,7 @@ function FreelancerProfileModal({ freelancer, onClose, onPropose }) {
 
   return (
     <div className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-950/40 px-4 py-8 backdrop-blur-md">
-      <div className="glass-strong max-h-[85vh] w-full max-w-2xl overflow-y-auto rounded-[32px] p-6 sm:p-8">
+      <div className="glass-strong max-h-[85dvh] w-full max-w-2xl overflow-y-auto rounded-[32px] p-6 sm:p-8">
         <div className="flex items-start justify-between gap-4">
           <div className="flex items-center gap-4">
             <Avatar avatarUrl={freelancer.avatar_url} name={freelancer.display_name} size={64} />

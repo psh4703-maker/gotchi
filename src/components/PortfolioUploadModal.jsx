@@ -63,7 +63,7 @@ function PortfolioUploadModal({ userId, profile, portfolioItems, onSave, onDelet
 
   return (
     <div className="fixed inset-0 z-[70] flex items-center justify-center bg-slate-950/50 px-4 py-8 backdrop-blur-md">
-      <div className="glass-strong modal-pop max-h-[88vh] w-full max-w-lg overflow-y-auto rounded-[28px] p-6">
+      <div className="glass-strong modal-pop max-h-[88dvh] w-full max-w-lg overflow-y-auto rounded-[28px] p-6">
         <div className="flex items-start justify-between gap-4">
           <div>
             <p className="text-sm font-black text-[#1B1F4D]">Freelancer profile</p>
