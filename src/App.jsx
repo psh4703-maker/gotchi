@@ -1338,7 +1338,7 @@ function App() {
 
       <nav
         aria-label="모바일 메뉴"
-        className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 border-t border-slate-200/80 bg-white/95 px-2 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] shadow-[0_-8px_24px_-20px_rgba(15,23,42,0.35)] backdrop-blur-xl lg:hidden"
+        className="fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] left-1/2 z-40 grid w-[min(26rem,calc(100vw-1.5rem))] -translate-x-1/2 grid-cols-4 gap-1 rounded-full border border-slate-200/80 bg-white/90 p-1.5 shadow-[0_14px_40px_-16px_rgba(15,23,42,0.28)] backdrop-blur-2xl lg:hidden"
       >
         {primaryTabs.map((tab) => {
           const isActive = activeTab === tab.id;
@@ -1348,11 +1348,10 @@ function App() {
               type="button"
               aria-current={isActive ? "page" : undefined}
               onClick={() => setActiveTab(tab.id)}
-              className={`flex min-h-11 min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 text-[11px] font-semibold transition-colors ${
-                isActive ? "text-slate-950" : "text-slate-400 hover:text-slate-700"
+              className={`flex min-h-11 min-w-0 items-center justify-center rounded-full px-1 text-[10px] font-bold transition-all duration-300 sm:text-xs ${
+                isActive ? "bg-slate-950 text-white shadow-sm" : "text-slate-500 hover:bg-slate-100 hover:text-slate-900"
               }`}
             >
-              <span className={`h-1 w-5 rounded-full transition-colors ${isActive ? "bg-slate-950" : "bg-transparent"}`} />
               <span className="max-w-full truncate">{tab.id === "portfolio" ? "Portfolio" : tab.label}</span>
             </button>
           );
