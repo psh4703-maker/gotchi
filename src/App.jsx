@@ -1590,19 +1590,19 @@ function AuthModal({ mode, setMode, onClose, onAuthed, onError }) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/40 px-4 backdrop-blur-md">
-      <form onSubmit={submit} className="glass-strong w-full max-w-md rounded-[28px] p-6">
+    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-slate-950/40 px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-4 backdrop-blur-md sm:items-center sm:py-8">
+      <form onSubmit={submit} className="glass-strong max-h-[calc(100dvh-2rem)] w-full max-w-md overflow-y-auto rounded-[28px] p-5 sm:p-6">
         <div className="flex items-start justify-between gap-4">
           <div>
             <p className="text-sm font-black text-[#1B1F4D]">gotchi account</p>
             <h2 className="mt-2 text-2xl font-black text-slate-950">
               {isForgot ? "비밀번호 찾기" : isSignUp ? "회원가입" : "로그인"}
             </h2>
-            <p className="mt-2 text-sm leading-6 text-slate-500">
-              {isForgot
-                ? "가입할 때 쓴 이메일로 재설정 링크를 보내드려요."
-                : "실제 이메일과 비밀번호로 Supabase Auth에 연결됩니다."}
-            </p>
+            {isForgot && (
+              <p className="mt-2 text-sm leading-6 text-slate-500">
+                가입할 때 쓴 이메일로 재설정 링크를 보내드려요.
+              </p>
+            )}
           </div>
           <button type="button" onClick={onClose} className="glass-pill rounded-full px-3 py-1 text-sm font-black text-slate-500 hover:text-slate-900">
             x
