@@ -1198,15 +1198,15 @@ function App() {
   };
 
   return (
-    <div className="min-h-screen text-slate-950">
+    <div className="min-h-screen pb-20 text-slate-950 lg:pb-0">
       <header className="sticky top-0 z-40 border-b border-slate-100 bg-white/95 backdrop-blur-xl">
-        <nav className="mx-auto flex min-h-24 max-w-7xl items-center justify-between gap-10 px-5 py-4 sm:px-8 lg:px-10">
+        <nav className="mx-auto flex min-h-16 max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:min-h-24 sm:gap-10 sm:px-8 sm:py-4 lg:px-10">
           <button
             type="button"
             onClick={() => setActiveTab("home")}
             className="group flex shrink-0 items-center gap-4 text-left"
           >
-            <div className="text-[3.35rem] font-black leading-none tracking-[-0.08em] text-black transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.035]">
+            <div className="text-[2.65rem] font-black leading-none tracking-[-0.08em] text-black transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.035] sm:text-[3.35rem]">
               g
             </div>
             <div className="text-left">
@@ -1335,6 +1335,29 @@ function App() {
       <main>{renderSection()}</main>
 
       <Footer />
+
+      <nav
+        aria-label="모바일 메뉴"
+        className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 border-t border-slate-200/80 bg-white/95 px-2 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] shadow-[0_-8px_24px_-20px_rgba(15,23,42,0.35)] backdrop-blur-xl lg:hidden"
+      >
+        {primaryTabs.map((tab) => {
+          const isActive = activeTab === tab.id;
+          return (
+            <button
+              key={`mobile-${tab.id}`}
+              type="button"
+              aria-current={isActive ? "page" : undefined}
+              onClick={() => setActiveTab(tab.id)}
+              className={`flex min-h-11 min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 text-[11px] font-semibold transition-colors ${
+                isActive ? "text-slate-950" : "text-slate-400 hover:text-slate-700"
+              }`}
+            >
+              <span className={`h-1 w-5 rounded-full transition-colors ${isActive ? "bg-slate-950" : "bg-transparent"}`} />
+              <span className="max-w-full truncate">{tab.id === "portfolio" ? "Portfolio" : tab.label}</span>
+            </button>
+          );
+        })}
+      </nav>
 
       {detailTarget && (
         <DetailModal
