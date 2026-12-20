@@ -6,7 +6,7 @@ function DetailModal({ item, currentUser, myApplication, onApply, onOpenWorkspac
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/40 px-4 py-8 backdrop-blur-md">
-      <div className="glass-strong max-h-[85vh] w-full max-w-2xl overflow-y-auto rounded-[32px] p-6 sm:p-8">
+      <div className="glass-strong max-h-[85dvh] w-full max-w-2xl overflow-y-auto rounded-[32px] p-6 sm:p-8">
         <div className="flex items-start justify-between gap-4">
           <div>
             <div className="flex flex-wrap items-center gap-2">

@@ -78,6 +78,7 @@ function App() {
   const [quests, setQuests] = useState([]);
   const [freelancers, setFreelancers] = useState([]);
   const [freelancerTarget, setFreelancerTarget] = useState(null);
+  const [viewProfileUserId, setViewProfileUserId] = useState(null);
   const [myPortfolioItems, setMyPortfolioItems] = useState([]);
   const [isAuthOpen, setIsAuthOpen] = useState(false);
   const [isMoreMenuOpen, setIsMoreMenuOpen] = useState(false);
@@ -292,10 +293,6 @@ function App() {
         display_name: fields.displayName,
         role: fields.role,
         avatar_url: fields.avatarUrl || "",
-        is_freelancer: fields.isFreelancer,
-        bio: fields.bio || "",
-        skills: fields.skills || [],
-        desired_terms: fields.desiredTerms || "",
       })
       .eq("id", currentUser.id);
 
@@ -307,7 +304,6 @@ function App() {
     setIsEditProfileOpen(false);
     setStatusMessage("프로필이 업데이트됐어요.");
     await loadProfile(currentUser.id);
-    await loadFreelancers();
   };
 
   const loadMyPortfolioItems = async (userId) => {
@@ -352,6 +348,36 @@ function App() {
       setStatusMessage(friendlyError(error.message));
       return;
     }
+    await loadMyPortfolioItems(currentUser.id);
+    await loadFreelancers();
+  };
+
+  // 홈 화면 "포트폴리오 올리기" 버튼에서 진입하는 단일 플로우:
+  // 소개/역량/희망조건을 저장하면서 동시에 Freelancer 탭 공개를 켜고,
+  // 입력된 작업물이 있으면 그것도 같이 등록한다.
+  const saveFreelancerProfile = async ({ bio, skills, desiredTerms, item }) => {
+    const { error } = await supabase
+      .from("profiles")
+      .update({
+        is_freelancer: true,
+        bio: bio || "",
+        skills: skills || [],
+        desired_terms: desiredTerms || "",
+      })
+      .eq("id", currentUser.id);
+
+    if (error) {
+      setStatusMessage(friendlyError(error.message));
+      return;
+    }
+
+    if (item && (item.title?.trim() || item.link?.trim() || item.imageUrl)) {
+      await addPortfolioItem(item);
+    }
+
+    setIsHomePortfolioOpen(false);
+    setStatusMessage("포트폴리오가 등록됐어요. Freelancer 탭에서 확인할 수 있어요.");
+    await loadProfile(currentUser.id);
     await loadMyPortfolioItems(currentUser.id);
     await loadFreelancers();
   };
@@ -1103,6 +1129,14 @@ function App() {
             canCreateExamples={Boolean(currentUser)}
             onSelectQuest={openDetail}
             onSelectFreelancer={(freelancer) => setFreelancerTarget(freelancer)}
+            onOpenPortfolioUpload={() => {
+              if (!currentUser) {
+                setAuthMode("sign-in");
+                setIsAuthOpen(true);
+                return;
+              }
+              setIsHomePortfolioOpen(true);
+            }}
           />
         );
       case "freelancer":
@@ -1347,6 +1381,7 @@ function App() {
             .map((app) => ({ ...app, title: titleForApplication(app) }))}
           counterpartStats={counterpartStats}
           onRehire={() => setRehireTarget(workspaceApp)}
+          onViewProfile={() => setViewProfileUserId(workspaceApp.applicant_id)}
         />
       )}
 
@@ -1373,6 +1408,21 @@ function App() {
         />
       )}
 
+      {viewProfileUserId && (
+        <ApplicantProfileModal userId={viewProfileUserId} onClose={() => setViewProfileUserId(null)} />
+      )}
+
+      {isHomePortfolioOpen && currentUser && (
+        <PortfolioUploadModal
+          userId={currentUser.id}
+          profile={profile}
+          portfolioItems={myPortfolioItems}
+          onSave={saveFreelancerProfile}
+          onDeleteItem={deletePortfolioItem}
+          onClose={() => setIsHomePortfolioOpen(false)}
+        />
+      )}
+
       {reviewApp && (
         <ReviewModal
           onSubmit={(payload) => submitReviewForApp(reviewApp, payload)}
@@ -1384,12 +1434,9 @@ function App() {
         <EditProfileModal
           user={currentUser}
           profile={profile}
-          portfolioItems={myPortfolioItems}
           onSubmit={updateProfile}
           onClose={() => setIsEditProfileOpen(false)}
           onDeleteAccount={deleteAccount}
-          onAddPortfolioItem={addPortfolioItem}
-          onDeletePortfolioItem={deletePortfolioItem}
         />
       )}
 

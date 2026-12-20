@@ -269,9 +269,14 @@ function PeoplePreview({ freelancers, onSelectFreelancer }) {
           >
             <div className="flex items-center gap-3">
               <Avatar avatarUrl={person.avatar_url} name={person.display_name} size={48} />
-              <div>
-                <p className="text-base font-black text-slate-950">{person.display_name}</p>
-                <p className="text-xs text-slate-500">{person.role}</p>
+              <div className="flex min-w-0 items-center gap-1.5">
+                <p className="truncate text-base font-black text-slate-950">{person.display_name}</p>
+                {person.role && (
+                  <>
+                    <span className="text-slate-300">·</span>
+                    <p className="truncate text-sm font-semibold text-slate-500">{person.role}</p>
+                  </>
+                )}
               </div>
             </div>
             <p className="mt-4 line-clamp-2 text-sm leading-6 text-slate-600">{person.bio || "소개가 아직 없습니다."}</p>
