@@ -29,7 +29,6 @@ function WorkspaceModal({
   onSubmitWork,
   onConfirmClose,
   onRaiseDispute,
-  onUpdatePaymentNote,
   onConfirmPayment,
   onClose,
   onOpenReview,
@@ -43,7 +42,6 @@ function WorkspaceModal({
   );
   const [draft, setDraft] = useState("");
   const [submissionText, setSubmissionText] = useState(application.submission_note || "");
-  const [paymentNote, setPaymentNote] = useState(application.payment_note || "");
   const [isUploading, setIsUploading] = useState(false);
 
   const isOwner = currentUser.id === application.owner_id;
@@ -391,43 +389,21 @@ function WorkspaceModal({
               )}
 
               {["accepted", "submitted", "disputed", "closed"].includes(application.status) && (
-                  <div className="glass-pill rounded-2xl p-4">
-                    <p className="text-xs font-black text-slate-400">정산 안내 (수동 확인)</p>
-                    <p className="mt-1 text-xs text-slate-500">
-                      gotchi는 아직 결제를 대행하지 않아요. 계좌 정보를 남기고, 입금을 직접 주고받은 뒤 확인 체크만 해주세요.
-                    </p>
-                    {isOwner ? (
-                      <div className="mt-3 space-y-2">
-                        <textarea
-                          rows={2}
-                          value={paymentNote}
-                          onChange={(event) => setPaymentNote(event.target.value)}
-                          placeholder="계좌번호 또는 지급 방식 메모"
-                          className="w-full resize-none rounded-2xl bg-white/70 px-4 py-3 text-sm outline-none focus:ring-4 focus:ring-[#1B1F4D]/15"
-                        />
-                        <button
-                          type="button"
-                          onClick={() => onUpdatePaymentNote(paymentNote)}
-                          className="w-full rounded-2xl bg-slate-950 px-4 py-2 text-sm font-black text-white hover:bg-slate-800"
-                        >
-                          계좌 정보 저장
-                        </button>
-                      </div>
-                    ) : (
-                      <p className="mt-3 whitespace-pre-wrap text-sm font-bold text-slate-700">
-                        {application.payment_note || "아직 계좌 정보가 등록되지 않았어요."}
-                      </p>
-                    )}
-                    <label className="mt-3 flex items-center gap-2 text-sm font-bold text-slate-700">
-                      <input
-                        type="checkbox"
-                        checked={application.payment_confirmed}
-                        onChange={(event) => onConfirmPayment(event.target.checked)}
-                      />
-                      입금을 확인했어요
-                    </label>
-                  </div>
-                )}
+                <div className="glass-pill rounded-2xl p-4">
+                  <p className="text-xs font-black text-slate-400">정산 확인</p>
+                  <p className="mt-1 text-xs leading-5 text-slate-500">
+                    정산은 참여자끼리 직접 진행해요. 계좌번호나 카드 정보는 gotchi에 입력하지 마세요.
+                  </p>
+                  <label className="mt-3 flex items-center gap-2 text-sm font-bold text-slate-700">
+                    <input
+                      type="checkbox"
+                      checked={application.payment_confirmed}
+                      onChange={(event) => onConfirmPayment(event.target.checked)}
+                    />
+                    정산 완료로 표시
+                  </label>
+                </div>
+              )}
 
               {application.status === "closed" && (
                 <div className="glass-pill rounded-2xl p-4">
