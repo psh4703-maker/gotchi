@@ -47,6 +47,8 @@ function WorkspaceModal({
 
   const isOwner = currentUser.id === application.owner_id;
   const isApplicant = currentUser.id === application.applicant_id;
+  const applicantProfile = application.applicant_profile;
+  const applicantPortfolio = applicantProfile?.portfolio ?? [];
 
   const send = async () => {
     if (!draft.trim()) return;
@@ -123,6 +125,58 @@ function WorkspaceModal({
               {pairHistory?.length > 0 && (
                 <div className="rounded-2xl bg-[#1B1F4D]/8 px-4 py-3 text-sm font-bold text-[#1B1F4D]">
                   🤝 이 사람과 벌써 {pairHistory.length}번째 협업이에요
+                </div>
+              )}
+
+              {isOwner && applicantProfile && (
+                <div className="glass-pill portfolio-peek overflow-hidden rounded-[28px] p-4">
+                  <div className="flex items-center justify-between gap-4">
+                    <div>
+                      <p className="text-xs font-black text-slate-400">지원자 포트폴리오</p>
+                      <div className="mt-2 flex items-center gap-2">
+                        <p className="text-lg font-black text-slate-950">{applicantProfile.display_name}</p>
+                        <span className="text-sm font-semibold text-slate-400">{applicantProfile.role}</span>
+                      </div>
+                    </div>
+                    <div className="rounded-full bg-white px-3 py-1 text-xs font-black text-[#1B1F4D] shadow-sm">
+                      {applicantPortfolio.length} works
+                    </div>
+                  </div>
+
+                  {applicantPortfolio.length > 0 ? (
+                    <div className="mt-4 grid gap-2 sm:grid-cols-3">
+                      {applicantPortfolio.slice(0, 3).map((item) => (
+                        <a
+                          key={item.id}
+                          href={item.link || undefined}
+                          target={item.link ? "_blank" : undefined}
+                          rel="noreferrer"
+                          className="group overflow-hidden rounded-2xl bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
+                        >
+                          <div className="image-shine aspect-[1.35/1] overflow-hidden bg-slate-100">
+                            {item.image_url ? (
+                              <img
+                                src={item.image_url}
+                                alt={item.title}
+                                className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                              />
+                            ) : (
+                              <div className="flex h-full items-center justify-center px-3 text-center text-xs font-black text-slate-400">
+                                {item.link || "작업물 링크"}
+                              </div>
+                            )}
+                          </div>
+                          <div className="p-3">
+                            <p className="truncate text-xs font-black text-slate-800">{item.title}</p>
+                          </div>
+                        </a>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="mt-4 rounded-2xl bg-white px-4 py-3 text-sm font-bold text-slate-400">
+                      아직 공개된 포트폴리오가 없어요. 지원 메시지를 먼저 확인해주세요.
+                    </p>
+                  )}
                 </div>
               )}
 

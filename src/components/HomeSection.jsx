@@ -9,7 +9,17 @@ const TOPIC_STYLES = [
   "from-[#101827] to-[#2d3748]",
 ];
 
-function HomeSection({ quests, freelancers, applications, onCreateQuest, onSelectQuest, onSelectFreelancer }) {
+function HomeSection({
+  quests,
+  freelancers,
+  applications,
+  onCreateQuest,
+  onUploadPortfolio,
+  onCreateExamples,
+  canCreateExamples,
+  onSelectQuest,
+  onSelectFreelancer,
+}) {
   const [query, setQuery] = useState("");
   const [visibleCount, setVisibleCount] = useState(6);
   const [viewMode, setViewMode] = useState("projects");
@@ -50,13 +60,31 @@ function HomeSection({ quests, freelancers, applications, onCreateQuest, onSelec
           <p className="mt-4 max-w-2xl text-base leading-7 text-slate-600">
             단기 미션, 프리랜서 탐색, 정식 팀 빌딩까지 한 화면에서 시작하세요.
           </p>
-          <button
-            type="button"
-            onClick={onCreateQuest}
-            className="mt-7 rounded-2xl bg-[#1B1F4D] px-6 py-3 text-sm font-black text-white shadow-[0_14px_24px_-10px_rgba(27,31,77,0.45)] transition hover:bg-[#262B63] active:scale-[0.98]"
-          >
-            미션 올리기
-          </button>
+          <div className="mt-7 flex flex-col gap-3 sm:flex-row">
+            <button
+              type="button"
+              onClick={onCreateQuest}
+              className="rounded-2xl bg-[#1B1F4D] px-6 py-3 text-sm font-black text-white shadow-[0_14px_24px_-10px_rgba(27,31,77,0.45)] transition hover:bg-[#262B63] active:scale-[0.98]"
+            >
+              미션 올리기
+            </button>
+            <button
+              type="button"
+              onClick={onUploadPortfolio}
+              className="rounded-2xl border border-slate-200 bg-white px-6 py-3 text-sm font-black text-slate-800 shadow-[0_14px_24px_-14px_rgba(15,23,42,0.16)] transition hover:-translate-y-0.5 hover:border-[#1B1F4D]/30 hover:text-[#1B1F4D] active:scale-[0.98]"
+            >
+              포트폴리오 올리기
+            </button>
+            {canCreateExamples && (
+              <button
+                type="button"
+                onClick={onCreateExamples}
+                className="rounded-2xl border border-dashed border-slate-300 bg-slate-50 px-6 py-3 text-sm font-black text-slate-500 transition hover:-translate-y-0.5 hover:border-[#1B1F4D]/30 hover:bg-white hover:text-[#1B1F4D] active:scale-[0.98]"
+              >
+                예시 미션 채우기
+              </button>
+            )}
+          </div>
         </div>
 
         <div className="relative mb-6">

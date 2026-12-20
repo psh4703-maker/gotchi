@@ -106,6 +106,43 @@ textarea {
   animation: revealUp 0.22s ease both;
 }
 
+.freelancer-work-row {
+  animation: revealUp 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.freelancer-work-row:nth-child(2n) {
+  animation-delay: 0.04s;
+}
+
+.freelancer-work-row:nth-child(3n) {
+  animation-delay: 0.08s;
+}
+
+.portfolio-peek {
+  animation: glowIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.image-shine {
+  position: relative;
+}
+
+.image-shine::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 18%, rgba(255, 255, 255, 0.22) 45%, transparent 68%);
+  opacity: 0;
+  transform: translateX(-100%);
+  transition:
+    opacity 0.2s ease,
+    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.image-shine:hover::after {
+  opacity: 1;
+  transform: translateX(100%);
+}
+
 .empty-breathe {
   animation: breathe 2.8s ease-in-out infinite;
 }
@@ -154,6 +191,20 @@ textarea {
 
   50% {
     box-shadow: 0 14px 34px -28px rgba(27, 31, 77, 0.42);
+  }
+}
+
+@keyframes glowIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+    box-shadow: 0 0 0 rgba(27, 31, 77, 0);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    box-shadow: 0 18px 42px -32px rgba(27, 31, 77, 0.5);
   }
 }
 

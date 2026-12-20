@@ -15,6 +15,7 @@ import NotificationBell from "./components/NotificationBell";
 import RehireModal from "./components/RehireModal";
 import FreelancerSection from "./components/FreelancerSection";
 import FreelancerProfileModal from "./components/FreelancerProfileModal";
+import PortfolioUploadModal from "./components/PortfolioUploadModal";
 import { isSupabaseConfigured, supabase } from "./lib/supabaseClient";
 
 const tabs = [
@@ -82,6 +83,7 @@ function App() {
   const [isMoreMenuOpen, setIsMoreMenuOpen] = useState(false);
   const [isResetPasswordOpen, setIsResetPasswordOpen] = useState(false);
   const [isEditProfileOpen, setIsEditProfileOpen] = useState(false);
+  const [isPortfolioUploadOpen, setIsPortfolioUploadOpen] = useState(false);
   const [authMode, setAuthMode] = useState("sign-in");
   const [statusMessage, setStatusMessage] = useState("");
   const [questForm, setQuestForm] = useState(emptyQuestForm);
@@ -241,6 +243,36 @@ function App() {
     setFreelancers(withPortfolio);
   };
 
+  const attachProfilesToApplications = async (rows) => {
+    const applications = rows ?? [];
+    const ids = [...new Set(applications.flatMap((app) => [app.applicant_id, app.owner_id]).filter(Boolean))];
+
+    if (ids.length === 0) return applications;
+
+    const { data: profiles } = await supabase.from("profiles").select("*").in("id", ids);
+    const { data: portfolioItems } = await supabase
+      .from("portfolio_items")
+      .select("*")
+      .in("owner_id", ids)
+      .order("created_at", { ascending: false });
+
+    const profileMap = new Map(
+      (profiles ?? []).map((entry) => [
+        entry.id,
+        {
+          ...entry,
+          portfolio: (portfolioItems ?? []).filter((item) => item.owner_id === entry.id),
+        },
+      ]),
+    );
+
+    return applications.map((app) => ({
+      ...app,
+      applicant_profile: profileMap.get(app.applicant_id) ?? null,
+      owner_profile: profileMap.get(app.owner_id) ?? null,
+    }));
+  };
+
   const loadProfile = async (userId) => {
     const { data, error } = await supabase
       .from("profiles")
@@ -303,6 +335,13 @@ function App() {
       setStatusMessage(friendlyError(error.message));
       return;
     }
+
+    if (!profile?.is_freelancer) {
+      await supabase.from("profiles").update({ is_freelancer: true }).eq("id", currentUser.id);
+      await loadProfile(currentUser.id);
+    }
+
+    setStatusMessage("포트폴리오가 등록됐어요. Freelancer 메뉴에 공개됩니다.");
     await loadMyPortfolioItems(currentUser.id);
     await loadFreelancers();
   };
@@ -325,6 +364,16 @@ function App() {
     }
 
     setActiveTab(nextTab);
+  };
+
+  const openPortfolioUpload = () => {
+    if (!currentUser) {
+      setAuthMode("sign-in");
+      setIsAuthOpen(true);
+      return;
+    }
+
+    setIsPortfolioUploadOpen(true);
   };
 
   const handleSignOut = async () => {
@@ -370,6 +419,131 @@ function App() {
     setQuestForm(emptyQuestForm);
     await loadPublicData();
     setActiveTab("home");
+  };
+
+  const createExampleQuests = async () => {
+    if (!currentUser) {
+      setAuthMode("sign-in");
+      setIsAuthOpen(true);
+      return;
+    }
+
+    const examples = [
+      {
+        title: "gotchi 온보딩 랜딩페이지 리디자인",
+        mission: "첫 방문자가 서비스 구조를 10초 안에 이해하도록 홈 히어로, CTA, 미션 카드 구성을 정리해주세요.",
+        period: "7일",
+        reward: "300,000원 + 장기 협업 논의",
+        skills: ["디자인 툴 숙련자", "브랜딩", "카피라이팅 경험자"],
+        offers_long_term: true,
+        team_name: "gotchi",
+        team_vision: "먼저 일해보고 팀이 되는 창업자 매칭 경험을 만듭니다.",
+        team_values: ["빠른 실험", "투명한 커뮤니케이션", "실행력"],
+        team_members: [{ name: profile?.display_name || "박승혁", role: "Founder / Product", type: "Full-time" }],
+        join_process: "1주 미션 후 정식 합류 논의",
+        work_type: "Remote-first",
+        long_term_reward: "정식 합류 시 지분/보상 협의",
+      },
+      {
+        title: "프리랜서 갤러리 카드 UX 개선",
+        mission: "작업물 이미지 중심으로 사람을 탐색할 수 있게 프리랜서 목록 카드와 hover 인터랙션을 설계해주세요.",
+        period: "5일",
+        reward: "200,000원",
+        skills: ["디자인 툴 숙련자", "UX 설계"],
+        offers_long_term: false,
+      },
+      {
+        title: "Supabase 지원서 워크스페이스 QA",
+        mission: "지원, 수락, 채팅, 제출, 리뷰까지 핵심 플로우를 직접 테스트하고 깨지는 지점을 정리해주세요.",
+        period: "3일",
+        reward: "150,000원",
+        skills: ["코딩 숙련자", "데이터 분석 경험자"],
+        offers_long_term: false,
+      },
+      {
+        title: "초기 유저 인터뷰 질문지 제작",
+        mission: "창업 팀 빌딩 경험이 있는 사람을 대상으로 문제 검증 인터뷰 질문지를 만들고 우선순위를 정해주세요.",
+        period: "4일",
+        reward: "120,000원",
+        skills: ["기획", "고객 인터뷰", "데이터 분석 경험자"],
+        offers_long_term: true,
+        team_name: "gotchi research",
+        team_vision: "초기 팀 빌딩의 불확실성을 줄이는 검증 구조를 만듭니다.",
+        team_values: ["고객 집착", "데이터 기반 의사결정"],
+        team_members: [{ name: profile?.display_name || "박승혁", role: "Founder", type: "Full-time" }],
+        join_process: "인터뷰 리서치 후 합류 논의",
+        work_type: "Remote-first",
+        long_term_reward: "리서치 리드 역할 협의",
+      },
+      {
+        title: "SNS 런칭 콘텐츠 5종 제작",
+        mission: "gotchi의 핵심 메시지를 인스타그램/스레드용 콘텐츠로 바꿔 런칭 전 반응을 테스트해주세요.",
+        period: "7일",
+        reward: "250,000원",
+        skills: ["SNS/콘텐츠 운영 경험자", "카피라이팅 경험자", "브랜딩"],
+        offers_long_term: false,
+      },
+      {
+        title: "미션 카드 마이크로카피 정리",
+        mission: "지원자가 바로 이해하고 지원할 수 있도록 미션 카드의 기간, 보상, 역량 문구 체계를 정리해주세요.",
+        period: "2일",
+        reward: "80,000원",
+        skills: ["카피라이팅 경험자", "기획"],
+        offers_long_term: false,
+      },
+      {
+        title: "신뢰 지표 대시보드 시각화",
+        mission: "마감 준수, 리뷰 작성률, 재협업 의향 같은 신뢰 지표가 과장되지 않게 보이는 UI를 제안해주세요.",
+        period: "6일",
+        reward: "220,000원",
+        skills: ["디자인 툴 숙련자", "데이터 분석 경험자"],
+        offers_long_term: false,
+      },
+      {
+        title: "초기 커뮤니티 운영 플랜 작성",
+        mission: "창업자와 프리랜서가 반복적으로 돌아오게 만드는 4주 커뮤니티 운영 플랜을 만들어주세요.",
+        period: "1주",
+        reward: "180,000원",
+        skills: ["SNS/콘텐츠 운영 경험자", "기획", "영업 경험자"],
+        offers_long_term: true,
+        team_name: "gotchi community",
+        team_vision: "검증된 협업 경험이 쌓이는 창업 커뮤니티를 만듭니다.",
+        team_values: ["투명한 커뮤니케이션", "빠른 실험"],
+        team_members: [{ name: profile?.display_name || "박승혁", role: "Founder", type: "Full-time" }],
+        join_process: "4주 운영 플랜 후 정식 합류 논의",
+        work_type: "Remote-first",
+        long_term_reward: "커뮤니티 파트너 역할 협의",
+      },
+    ];
+
+    const existingTitles = new Set(quests.filter((quest) => quest.owner_id === currentUser.id).map((quest) => quest.title));
+    const newExamples = examples.filter((quest) => !existingTitles.has(quest.title));
+
+    if (newExamples.length === 0) {
+      setStatusMessage("이미 예시 미션이 충분히 생성되어 있어요.");
+      return;
+    }
+
+    const { error } = await supabase.from("quests").insert(
+      newExamples.map((quest) => ({
+        owner_id: currentUser.id,
+        status: "open",
+        team_values: [],
+        team_members: [],
+        join_process: "",
+        work_type: "",
+        long_term_reward: "",
+        ...quest,
+      })),
+    );
+
+    if (error) {
+      setStatusMessage(friendlyError(error.message));
+      return;
+    }
+
+    setStatusMessage(`예시 미션 ${newExamples.length}개를 네 계정으로 생성했어요.`);
+    await loadPublicData();
   };
 
   const deleteQuest = async (quest) => {
@@ -424,7 +598,7 @@ function App() {
       .order("updated_at", { ascending: false });
 
     if (!error) {
-      setApplications(data ?? []);
+      setApplications(await attachProfilesToApplications(data ?? []));
     }
   };
 
@@ -465,8 +639,9 @@ function App() {
         .eq("id", notif.application_id)
         .single();
       if (data) {
+        const [enriched] = await attachProfilesToApplications([data]);
         setActiveTab("workspace");
-        await openWorkspace(data);
+        await openWorkspace(enriched ?? data);
       }
     }
   };
@@ -542,9 +717,12 @@ function App() {
   const [rehireTarget, setRehireTarget] = useState(null);
 
   const openWorkspace = async (application) => {
+    const [enriched] = application.applicant_profile
+      ? [application]
+      : await attachProfilesToApplications([application]);
     setDetailTarget(null);
     setApplyTarget(null);
-    setWorkspaceApp(application);
+    setWorkspaceApp(enriched ?? application);
     await loadMessages(application.id);
     await loadPairHistory(application);
     await loadCounterpartStats(application);
@@ -781,7 +959,8 @@ function App() {
       .single();
 
     if (!error && data) {
-      setWorkspaceApp(data);
+      const [enriched] = await attachProfilesToApplications([data]);
+      setWorkspaceApp(enriched ?? data);
     }
     await loadApplications(userId);
   };
@@ -919,6 +1098,9 @@ function App() {
             freelancers={freelancers}
             applications={applications}
             onCreateQuest={() => requireAuth("create-quest")}
+            onUploadPortfolio={openPortfolioUpload}
+            onCreateExamples={createExampleQuests}
+            canCreateExamples={Boolean(currentUser)}
             onSelectQuest={openDetail}
             onSelectFreelancer={(freelancer) => setFreelancerTarget(freelancer)}
           />
@@ -1208,6 +1390,14 @@ function App() {
           onDeleteAccount={deleteAccount}
           onAddPortfolioItem={addPortfolioItem}
           onDeletePortfolioItem={deletePortfolioItem}
+        />
+      )}
+
+      {isPortfolioUploadOpen && currentUser && (
+        <PortfolioUploadModal
+          userId={currentUser.id}
+          onAdd={addPortfolioItem}
+          onClose={() => setIsPortfolioUploadOpen(false)}
         />
       )}
 
