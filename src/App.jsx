@@ -84,6 +84,7 @@ function App() {
   const [isMoreMenuOpen, setIsMoreMenuOpen] = useState(false);
   const [isResetPasswordOpen, setIsResetPasswordOpen] = useState(false);
   const [isEditProfileOpen, setIsEditProfileOpen] = useState(false);
+  const [isHomePortfolioOpen, setIsHomePortfolioOpen] = useState(false);
   const [isPortfolioUploadOpen, setIsPortfolioUploadOpen] = useState(false);
   const [authMode, setAuthMode] = useState("sign-in");
   const [statusMessage, setStatusMessage] = useState("");
