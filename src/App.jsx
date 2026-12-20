@@ -1590,7 +1590,7 @@ function AuthModal({ mode, setMode, onClose, onAuthed, onError }) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-slate-950/40 px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-4 backdrop-blur-md sm:items-center sm:py-8">
+    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-slate-950/40 px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-4 backdrop-blur-md sm:pt-[12vh]">
       <form onSubmit={submit} className="glass-strong max-h-[calc(100dvh-2rem)] w-full max-w-md overflow-y-auto rounded-[28px] p-5 sm:p-6">
         <div className="flex items-start justify-between gap-4">
           <div>
