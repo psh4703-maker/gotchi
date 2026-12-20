@@ -157,14 +157,8 @@ function TrendingFreelancers({ freelancers, onSelectFreelancer }) {
       </div>
       <div className="flex gap-5 overflow-x-auto pb-2">
         {cards.length === 0 && (
-          <div className="flex h-36 min-w-[300px] flex-col justify-between rounded-3xl border border-dashed border-slate-200 bg-white/70 p-5 text-left shadow-[0_20px_45px_-34px_rgba(15,23,42,0.35)] sm:min-w-[420px]">
-            <div>
-              <p className="text-lg font-black text-slate-950">아직 공개된 프리랜서가 없습니다</p>
-              <p className="mt-2 text-sm font-semibold leading-6 text-slate-500">
-                프로필에서 Freelancer 공개를 켠 실제 사용자만 여기에 표시됩니다.
-              </p>
-            </div>
-            <p className="text-xs font-bold text-slate-400">No sample profiles</p>
+          <div className="flex h-28 min-w-[280px] items-center rounded-3xl border border-dashed border-slate-200 bg-white/70 px-5 text-left shadow-[0_20px_45px_-34px_rgba(15,23,42,0.35)] sm:min-w-[360px]">
+            <p className="text-lg font-black text-slate-950">아직 공개된 프리랜서가 없습니다</p>
           </div>
         )}
         {cards.map((person, index) => (
@@ -208,7 +202,6 @@ function MissionFeed({ quests, allQuests, applications, freelancers, hasMore, on
       <div className="mb-5 flex items-end justify-between gap-4">
         <div>
           <h2 className="text-2xl font-black tracking-tight text-slate-950">지금 구하고 있는 미션</h2>
-          <p className="mt-2 text-sm leading-6 text-slate-500">실제 등록된 미션만 보여줍니다.</p>
         </div>
         <button type="button" className="hidden text-sm font-bold text-slate-500 hover:text-slate-950 sm:block">
           View more
@@ -247,7 +240,6 @@ function PeoplePreview({ freelancers, onSelectFreelancer }) {
       <section className="mt-12">
         <EmptyState
           title="아직 공개된 프리랜서가 없습니다"
-          description="프로필에서 Freelancer 공개를 켠 사용자가 생기면 이곳에 표시됩니다."
         />
       </section>
     );
@@ -257,7 +249,6 @@ function PeoplePreview({ freelancers, onSelectFreelancer }) {
     <section className="mt-12">
       <div className="mb-5">
         <h2 className="text-2xl font-black tracking-tight text-slate-950">요즘 뜨는 프리랜서</h2>
-        <p className="mt-2 text-sm leading-6 text-slate-500">공개 프로필을 켠 실제 사용자만 보여줍니다.</p>
       </div>
       <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
         {freelancers.map((person) => (
@@ -394,7 +385,7 @@ function EmptyState({ title, description }) {
   return (
     <div className="glass rounded-3xl border-dashed p-10 text-center">
       <h2 className="text-2xl font-black text-slate-950">{title}</h2>
-      <p className="mt-3 text-sm leading-6 text-slate-500">{description}</p>
+      {description && <p className="mt-3 text-sm leading-6 text-slate-500">{description}</p>}
     </div>
   );
 }
