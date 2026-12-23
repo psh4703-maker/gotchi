@@ -15,8 +15,6 @@ function HomeSection({
   applications,
   onCreateQuest,
   onUploadPortfolio,
-  onCreateExamples,
-  canCreateExamples,
   onSelectQuest,
   onSelectFreelancer,
 }) {
@@ -75,15 +73,6 @@ function HomeSection({
             >
               포트폴리오 올리기
             </button>
-            {canCreateExamples && (
-              <button
-                type="button"
-                onClick={onCreateExamples}
-                className="rounded-2xl border border-dashed border-slate-300 bg-slate-50 px-6 py-3 text-sm font-black text-slate-500 transition hover:-translate-y-0.5 hover:border-[#1B1F4D]/30 hover:bg-white hover:text-[#1B1F4D] active:scale-[0.98]"
-              >
-                예시 미션 채우기
-              </button>
-            )}
           </div>
         </div>
 
