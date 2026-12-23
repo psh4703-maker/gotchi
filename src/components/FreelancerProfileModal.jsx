@@ -4,15 +4,23 @@ import Avatar from "./Avatar";
 
 function FreelancerProfileModal({ freelancer, onClose, onPropose }) {
   const [stats, setStats] = useState(null);
+  const [reviews, setReviews] = useState([]);
 
   useEffect(() => {
     let cancelled = false;
-    supabase
-      .rpc("get_user_trust_stats", { target_user_id: freelancer.id })
-      .single()
-      .then(({ data, error }) => {
-        if (!cancelled && !error) setStats(data);
-      });
+    Promise.all([
+      supabase.rpc("get_user_trust_stats", { target_user_id: freelancer.id }).single(),
+      supabase
+        .from("reviews")
+        .select("id, tags, comment, created_at")
+        .eq("reviewee_id", freelancer.id)
+        .eq("is_public", true)
+        .order("created_at", { ascending: false }),
+    ]).then(([statsResult, reviewsResult]) => {
+      if (cancelled) return;
+      if (!statsResult.error) setStats(statsResult.data);
+      if (!reviewsResult.error) setReviews(reviewsResult.data ?? []);
+    });
     return () => {
       cancelled = true;
     };
@@ -57,7 +65,7 @@ function FreelancerProfileModal({ freelancer, onClose, onPropose }) {
           </div>
         )}
 
-        {stats && stats.completed_missions > 0 && (
+        {stats && (
           <div className="glass-pill mt-5 grid grid-cols-3 gap-2 rounded-2xl p-4 text-center">
             <div>
               <p className="text-lg font-black text-slate-950">{stats.completed_missions}</p>
@@ -72,6 +80,30 @@ function FreelancerProfileModal({ freelancer, onClose, onPropose }) {
               <p className="text-[10px] font-bold text-slate-400">받은 리뷰</p>
             </div>
           </div>
+        )}
+
+        {stats && stats.completed_missions < 3 && (
+          <p className="mt-2 text-center text-xs font-bold text-slate-400">신인 · 평가가 쌓이는 중</p>
+        )}
+
+        {reviews.length > 0 && (
+          <section className="mt-6">
+            <h2 className="text-sm font-black text-slate-800">동료 평가</h2>
+            <div className="mt-3 space-y-3">
+              {reviews.map((review) => (
+                <article key={review.id} className="glass-pill rounded-2xl p-4">
+                  {review.tags?.length > 0 && (
+                    <div className="flex flex-wrap gap-2">
+                      {review.tags.map((tag) => (
+                        <span key={tag} className="rounded-full bg-slate-950 px-3 py-1 text-xs font-bold text-white">#{tag}</span>
+                      ))}
+                    </div>
+                  )}
+                  {review.comment && <p className="mt-3 text-sm leading-6 text-slate-700">{review.comment}</p>}
+                </article>
+              ))}
+            </div>
+          </section>
         )}
 
         {freelancer.portfolio?.length > 0 && (

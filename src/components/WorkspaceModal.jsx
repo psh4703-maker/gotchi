@@ -104,7 +104,7 @@ function WorkspaceModal({
         <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-6 py-5 sm:px-8">
           {tab === "brief" && (
             <div className="space-y-5">
-              {counterpartStats && counterpartStats.completed_missions > 0 && (
+              {counterpartStats && (
                 <div className="glass-pill grid grid-cols-3 gap-2 rounded-2xl p-4 text-center">
                   <div>
                     <p className="text-lg font-black text-slate-950">{counterpartStats.completed_missions}</p>
@@ -119,6 +119,9 @@ function WorkspaceModal({
                     <p className="text-[10px] font-bold text-slate-400">받은 리뷰</p>
                   </div>
                 </div>
+              )}
+              {counterpartStats && counterpartStats.completed_missions < 3 && (
+                <p className="-mt-3 text-center text-xs font-bold text-slate-400">신인 · 평가가 쌓이는 중</p>
               )}
 
               {isOwner && (
